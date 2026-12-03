@@ -1,0 +1,129 @@
+{
+  "topic_id": "ENV-02",
+  "topic_title": "Aerosol Optical Depth versus Humidity",
+  "student_id": "TUPM-26-1131",
+  "student_surname": "Jerusalem",
+  "dataset_source": "African Cities Air Quality & Weather 2025-2026 (Kaggle / Open-Meteo CAMS + ERA5, CC BY 4.0)",
+  "load_meta": {
+    "raw_rows": 20310,
+    "raw_columns": 30,
+    "verified_columns": [
+      "city",
+      "country",
+      "african_region",
+      "date",
+      "year",
+      "month",
+      "aod_mean",
+      "humidity_mean_pct"
+    ]
+  },
+  "filter_info": {
+    "unique_filter": "african_region == 'West'",
+    "rh_threshold_pct": 70.0,
+    "rows_after_region_filter": 6093,
+    "filtered_cities": [
+      "Abidjan",
+      "Accra",
+      "Bamako",
+      "Dakar",
+      "Kano",
+      "Lagos",
+      "Lome",
+      "Niamey",
+      "Ouagadougou"
+    ],
+    "conversion_failures_detected": 0
+  },
+  "cleaning_summary": {
+    "input_filtered_rows": 6093,
+    "duplicates_removed": 0,
+    "missing_or_out_of_range_excluded": 0,
+    "final_cleaned_rows": 6093,
+    "date_range_start": "2025-01-01",
+    "date_range_end": "2026-11-08",
+    "aod_iqr_rule": {
+      "q1": 0.254,
+      "q3": 0.447,
+      "iqr": 0.193,
+      "lower_fence": -0.035499999999999976,
+      "upper_fence": 0.7364999999999999,
+      "flagged_outlier_count": 252,
+      "flagged_outlier_pct": 4.13589364844904
+    }
+  },
+  "statistics": {
+    "aod_stats": {
+      "variable": "aod_mean (AOD at 550 nm)",
+      "unit": "dimensionless (unitless)",
+      "ddof": 1,
+      "count": 6093,
+      "mean": 0.3702829476448383,
+      "median": 0.337,
+      "std_dev": 0.16587378427871677,
+      "variance": 0.02751411231094227,
+      "min": 0.065,
+      "max": 1.25,
+      "range": 1.185,
+      "q1": 0.254,
+      "q3": 0.447,
+      "iqr": 0.193,
+      "skewness": 1.154257069242086
+    },
+    "rh_stats": {
+      "variable": "humidity_mean_pct (Mean Relative Humidity)",
+      "unit": "%",
+      "ddof": 1,
+      "count": 6093,
+      "mean": 63.925980633513866,
+      "median": 77.0,
+      "std_dev": 25.35502872202476,
+      "variance": 642.8774814947004,
+      "min": 5.0,
+      "max": 96.0,
+      "range": 91.0,
+      "q1": 46.0,
+      "q3": 82.0,
+      "iqr": 36.0,
+      "skewness": -1.0155405914121525
+    },
+    "correlation": {
+      "pearson_r": 0.08488888702067392,
+      "spearman_rho": 0.09423311631159723,
+      "interpretation": "Weak positive linear and rank association between daily mean relative humidity (%) and column AOD at 550 nm across matched West African city-day observations; correlation alone does not establish causation or hygroscopic growth mechanism without aerosol speciation and vertical profile controls."
+    },
+    "group_comparison": [
+      {
+        "group": "Dry/Transitional Regime (RH < 70%)",
+        "count": 2217,
+        "aod_mean": 0.34475462336490753,
+        "aod_median": 0.308,
+        "aod_std": 0.16888785252541266,
+        "aod_var": 0.028523106730645533,
+        "aod_iqr": 0.207,
+        "rh_mean_pct": 34.44068561118629,
+        "rh_median_pct": 30.0
+      },
+      {
+        "group": "Humid Regime (RH >= 70%)",
+        "count": 3876,
+        "aod_mean": 0.38488467492260064,
+        "aod_median": 0.3525,
+        "aod_std": 0.16235171334398216,
+        "aod_var": 0.026358078825726553,
+        "aod_iqr": 0.186,
+        "rh_mean_pct": 80.79102167182663,
+        "rh_median_pct": 81.0
+      }
+    ]
+  },
+  "outputs": {
+    "scatter_png": "outputs\\static\\env02_scatter_aod_rh.png",
+    "boxplot_png": "outputs\\static\\env02_boxplot_humidity_groups.png",
+    "histogram_png": "outputs\\static\\env02_histogram_aod_iqr.png",
+    "anim_paired_html": "outputs\\animations\\env02_anim_paired_monthly.html",
+    "anim_city_html": "outputs\\animations\\env02_anim_city_aod_progression.html",
+    "cleaned_csv": "data\\env02_west_africa_cleaned.csv"
+  },
+  "execution_time_ms": 1221.96
+}

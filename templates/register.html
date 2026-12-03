@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account | ENV-02 Research Dashboard</title>
+  <style>
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35); }
+      50% { box-shadow: 0 20px 52px rgba(37, 99, 235, 0.28); }
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #f8fafc;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 28px;
+      animation: fadeSlideIn 0.55s ease-out, pulseGlow 5s ease-in-out infinite;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p.sub { margin: 0 0 20px; font-size: 13px; color: #cbd5e1; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; margin-bottom: 6px; color: #e2e8f0; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      font-size: 14px;
+    }
+    button[type="submit"] {
+      width: 100%;
+      padding: 11px;
+      border: 0;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button[type="submit"]:hover { background: #1d4ed8; }
+    .flash, .err { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; background: rgba(239, 68, 68, 0.2); border: 1px solid #f87171; }
+    .footer-link { margin-top: 16px; text-align: center; font-size: 13px; color: #94a3b8; }
+    .footer-link a { color: #93c5fd; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <span class="badge">ENV-02 &bull; Registration</span>
+    <h1>Create Researcher Account</h1>
+    <p class="sub">Password confirmation required</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="flash">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% for field_name, errors in form.errors.items() %}
+      {% for err in errors %}
+        <div class="err">{{ err }}</div>
+      {% endfor %}
+    {% endfor %}
+
+    <form method="POST" action="{{ url_for('register') }}">
+      {{ form.hidden_tag() }}
+      <div class="field">
+        {{ form.username.label }}
+        {{ form.username() }}
+      </div>
+      <div class="field">
+        {{ form.password.label }}
+        {{ form.password() }}
+      </div>
+      <div class="field">
+        {{ form.confirm_password.label }}
+        {{ form.confirm_password() }}
+      </div>
+      {{ form.submit() }}
+    </form>
+
+    <div class="footer-link">
+      Already registered? <a href="{{ url_for('login') }}">Sign in</a>
+    </div>
+  </div>
+</body>
+</html>
