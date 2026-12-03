@@ -24,7 +24,7 @@
     }
     .auth-card {
       width: 100%;
-      max-width: 410px;
+      max-width: 420px;
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 14px;
@@ -76,7 +76,7 @@
   <div class="auth-card">
     <span class="badge">ENV-02 &bull; Registration</span>
     <h1>Create Researcher Account</h1>
-    <p class="sub">Password confirmation required</p>
+    <p class="sub">Email, password, and password confirmation required</p>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
@@ -92,11 +92,15 @@
       {% endfor %}
     {% endfor %}
 
-    <form method="POST" action="{{ url_for('register') }}">
+    <form method="POST" action="{{ url_for('register') }}" novalidate>
       {{ form.hidden_tag() }}
       <div class="field">
         {{ form.username.label }}
         {{ form.username() }}
+      </div>
+      <div class="field">
+        {{ form.email.label }}
+        {{ form.email() }}
       </div>
       <div class="field">
         {{ form.password.label }}

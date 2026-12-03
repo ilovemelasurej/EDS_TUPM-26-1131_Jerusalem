@@ -26,6 +26,20 @@
       align-items: center;
       gap: 12px;
     }
+    nav.subnav {
+      background: #1e293b;
+      padding: 10px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    nav.subnav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    nav.subnav a:hover { color: #93c5fd; }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .btn {
       padding: 8px 14px;
@@ -37,21 +51,24 @@
     }
     .btn-primary { background: #2563eb; color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
-    .container { max-width: 1160px; margin: 24px auto; padding: 0 20px; }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 20px; }
     .card {
       background: #fff;
       border-radius: 12px;
       padding: 18px;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
       border: 1px solid #e2e8f0;
+      margin-bottom: 20px;
     }
     .stat-val { font-size: 24px; font-weight: 700; margin-top: 6px; color: #1d4ed8; }
     .chart-img { width: 100%; border-radius: 8px; border: 1px solid #e2e8f0; }
-    iframe.anim-frame { width: 100%; height: 470px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }
+    iframe.anim-frame { width: 100%; height: 540px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; }
     .flash { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; background: #dbeafe; color: #1e3a8a; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .note { font-size: 13px; color: #334155; line-height: 1.55; margin: 8px 0 0; }
   </style>
 </head>
 <body>
@@ -71,6 +88,13 @@
     </div>
   </header>
 
+  <nav class="subnav">
+    <a href="#home-overview">Home &amp; Overview</a>
+    <a href="#dataset-analysis">Dataset &amp; Analysis View</a>
+    <a href="#visualizations">Visualizations &amp; Animations</a>
+    <a href="#about-methodology">About &amp; Methodology</a>
+  </nav>
+
   <div class="container">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
@@ -80,35 +104,53 @@
       {% endif %}
     {% endwith %}
 
+    <section id="home-overview" class="card">
+      <h3>Home: Project Overview &amp; Engineering Problem</h3>
+      <p class="note">
+        <strong>Topic ID:</strong> ENV-02 (Pillar 1: Environmental Engineering) &bull;
+        <strong>Student:</strong> Roel Jr. R. Jerusalem (TUPM-26-1131)<br />
+        <strong>Engineering Problem &amp; Purpose:</strong> Assesses co-variation between column Aerosol Optical Depth at 550 nm (dimensionless) and daily mean relative humidity (%) across matched West African city-day observations (2025–2026) using a reproducible Python pipeline and protected Flask dashboard. AOD measures column light extinction and is distinct from surface particulate mass concentration; correlation does not establish causation.
+      </p>
+    </section>
+
     {% if report %}
       <div class="grid-3">
-        <div class="card">
+        <div class="card" style="margin-bottom:0;">
           <div>Cleaned West Africa Rows</div>
           <div class="stat-val">{{ report.cleaning_summary.final_cleaned_rows }}</div>
-          <small>{{ report.cleaning_summary.date_range_start }} to {{ report.cleaning_summary.date_range_end }}</small>
+          <small>{{ report.cleaning_summary.date_range_start }} to {{ report.cleaning_summary.date_range_end }} ({{ report.filter_info.unique_filter }})</small>
         </div>
-        <div class="card">
+        <div class="card" style="margin-bottom:0;">
           <div>AOD (550 nm) Mean / Median</div>
           <div class="stat-val">{{ "%.4f"|format(report.statistics.aod_stats.mean) }} / {{ "%.4f"|format(report.statistics.aod_stats.median) }}</div>
-          <small>SD = {{ "%.4f"|format(report.statistics.aod_stats.std_dev) }}, IQR Outliers = {{ report.cleaning_summary.aod_iqr_rule.flagged_outlier_count }}</small>
+          <small>Sample SD (ddof=1) = {{ "%.4f"|format(report.statistics.aod_stats.std_dev) }}, Skew = {{ "%.4f"|format(report.statistics.aod_stats.skewness) }}, IQR Outliers = {{ report.cleaning_summary.aod_iqr_rule.flagged_outlier_count }}</small>
         </div>
-        <div class="card">
+        <div class="card" style="margin-bottom:0;">
           <div>Pearson r / Spearman rho</div>
           <div class="stat-val">{{ "%.4f"|format(report.statistics.correlation.pearson_r) }} / {{ "%.4f"|format(report.statistics.correlation.spearman_rho) }}</div>
-          <small>Mean RH = {{ "%.2f"|format(report.statistics.rh_stats.mean) }}%</small>
+          <small>Mean RH = {{ "%.2f"|format(report.statistics.rh_stats.mean) }}%, SD = {{ "%.2f"|format(report.statistics.rh_stats.std_dev) }}%</small>
         </div>
       </div>
 
-      <div class="card" style="margin-bottom: 20px;">
-        <h3>Humidity Regime Comparison (Dry/Transitional vs. Humid)</h3>
+      <section id="dataset-analysis" class="card">
+        <h3>Dataset &amp; Analysis View: Cleaning Summary, Comparison Groups &amp; Preview</h3>
+        <p class="note">
+          <strong>Unique Filter:</strong> <code>{{ report.filter_info.unique_filter }}</code> &bull;
+          <strong>Cities ({{ report.filter_info.filtered_cities|length }}):</strong> {{ report.filter_info.filtered_cities|join(", ") }}<br />
+          <strong>Cleaning Audit:</strong> Raw rows = {{ report.load_meta.raw_rows }}, Region-filtered = {{ report.cleaning_summary.input_filtered_rows }},
+          Duplicates removed = {{ report.cleaning_summary.duplicates_removed }}, Missing/out-of-range excluded = {{ report.cleaning_summary.missing_or_out_of_range_excluded }},
+          Conversion failures = {{ report.filter_info.conversion_failures_detected }}, Final cleaned rows = <strong>{{ report.cleaning_summary.final_cleaned_rows }}</strong>.
+        </p>
+
+        <h4 style="margin-top:16px;">Humidity Regime Comparison (Threshold: RH = {{ "%.0f"|format(report.filter_info.rh_threshold_pct) }}%)</h4>
         <table>
           <thead>
             <tr>
-              <th>Group</th>
-              <th>n</th>
-              <th>AOD Mean</th>
+              <th>Comparison Group</th>
+              <th>n (City-Days)</th>
+              <th>AOD Mean (unitless)</th>
               <th>AOD Median</th>
-              <th>AOD SD</th>
+              <th>AOD SD (ddof=1)</th>
               <th>Mean RH (%)</th>
             </tr>
           </thead>
@@ -125,33 +167,78 @@
             {% endfor %}
           </tbody>
         </table>
-      </div>
+        <p class="note"><strong>Engineering Interpretation:</strong> {{ report.statistics.correlation.interpretation }}</p>
 
-      <div class="grid-3" style="margin-bottom: 20px;">
-        <div class="card">
-          <h4>1. Scatter & Linear Fit</h4>
-          <img class="chart-img" src="{{ url_for('serve_static_output', filename='env02_scatter_aod_rh.png') }}" alt="Scatter plot" />
-        </div>
-        <div class="card">
-          <h4>2. Humidity Group Boxplot</h4>
-          <img class="chart-img" src="{{ url_for('serve_static_output', filename='env02_boxplot_humidity_groups.png') }}" alt="Boxplot" />
-        </div>
-        <div class="card">
-          <h4>3. AOD Histogram & IQR Fence</h4>
-          <img class="chart-img" src="{{ url_for('serve_static_output', filename='env02_histogram_aod_iqr.png') }}" alt="Histogram" />
-        </div>
-      </div>
+        {% if preview_rows %}
+          <h4 style="margin-top:16px;">Cleaned Dataset Preview (First {{ preview_rows|length }} Rows)</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>City</th>
+                <th>AOD 550 nm</th>
+                <th>Mean RH (%)</th>
+                <th>Humidity Group</th>
+                <th>IQR Flag</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in preview_rows %}
+                <tr>
+                  <td>{{ r.date }}</td>
+                  <td>{{ r.city_clean }}</td>
+                  <td>{{ r.aod_550 }}</td>
+                  <td>{{ r.rh_pct }}</td>
+                  <td>{{ r.humidity_group }}</td>
+                  <td>{{ r.outlier_flag_label }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+      </section>
 
-      <div class="card" style="margin-bottom: 20px;">
-        <h3>Playable Animation 1: Paired Monthly City Progression</h3>
-        <iframe class="anim-frame" src="{{ url_for('serve_animation_output', filename='env02_anim_paired_monthly.html') }}"></iframe>
-      </div>
+      <section id="visualizations">
+        <div class="grid-3">
+          <div class="card" style="margin-bottom:0;">
+            <h4>1. Scatter &amp; Linear Fit</h4>
+            <img class="chart-img" src="{{ url_for('serve_static_output', filename='env02_scatter_aod_rh.png') }}" alt="Scatter plot" />
+            <p class="note">Shows daily matched RH (%) vs. AOD (550 nm) across both humidity regimes with linear fit.</p>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h4>2. Humidity Group Boxplot</h4>
+            <img class="chart-img" src="{{ url_for('serve_static_output', filename='env02_boxplot_humidity_groups.png') }}" alt="Boxplot" />
+            <p class="note">Compares AOD spread and medians between Dry/Transitional (&lt;70% RH) and Humid (&ge;70% RH) days.</p>
+          </div>
+          <div class="card" style="margin-bottom:0;">
+            <h4>3. AOD Histogram &amp; IQR Fence</h4>
+            <img class="chart-img" src="{{ url_for('serve_static_output', filename='env02_histogram_aod_iqr.png') }}" alt="Histogram" />
+            <p class="note">Shows right-skewed AOD distribution and the 1.5&times;IQR upper fence ({{ "%.3f"|format(report.cleaning_summary.aod_iqr_rule.upper_fence) }}).</p>
+          </div>
+        </div>
 
-      <div class="card">
-        <h3>Playable Animation 2: Monthly Mean AOD by West African City</h3>
-        <iframe class="anim-frame" src="{{ url_for('serve_animation_output', filename='env02_anim_city_aod_progression.html') }}"></iframe>
-      </div>
+        <div class="card">
+          <h3>Playable Animation 1: Paired Monthly City Progression</h3>
+          <p class="note"><strong>Frame Variable:</strong> Chronological year-month (<code>YYYY-MM</code>); plots monthly mean RH (%) vs. monthly mean AOD (550 nm) per city. Use Play/Pause or slider.</p>
+          <iframe class="anim-frame" src="{{ url_for('serve_animation_output', filename='env02_anim_paired_monthly.html') }}"></iframe>
+        </div>
+
+        <div class="card">
+          <h3>Playable Animation 2: Monthly Mean AOD by West African City</h3>
+          <p class="note"><strong>Frame Variable:</strong> Chronological year-month (<code>YYYY-MM</code>); compares monthly mean AOD (550 nm) across the 9 West African cities.</p>
+          <iframe class="anim-frame" src="{{ url_for('serve_animation_output', filename='env02_anim_city_aod_progression.html') }}"></iframe>
+        </div>
+      </section>
     {% endif %}
+
+    <section id="about-methodology" class="card">
+      <h3>About &amp; Methodology: Provenance, Limitations &amp; Research Paper Alignment</h3>
+      <p class="note">
+        <strong>Dataset Source &amp; License:</strong> African Cities Air Quality &amp; Weather 2025–2026 (<code>daily_merged.csv</code>, CC BY 4.0)[cite: 26].<br />
+        <strong>Pipeline &amp; Security:</strong> Modular 8-stage pipeline in <code>analysis/env02_pipeline.py</code> paired with Flask, Flask-Login, Flask-SQLAlchemy, and Flask-WTF CSRF protection extended from Laboratory Activity 10[cite: 19, 21, 22].<br />
+        <strong>Limitations &amp; Paper Alignment:</strong> Column AOD is an optical extinction measure rather than ground PM<sub>2.5</sub>/PM<sub>10</sub> mass concentration; humidity grouping uses a 70% RH threshold without aerosol speciation or boundary-layer profiling. All reported figures and tables correspond directly to the companion IEEE IMRaD research paper[cite: 25].
+      </p>
+    </section>
   </div>
 </body>
-</html>python app.py
+</html>

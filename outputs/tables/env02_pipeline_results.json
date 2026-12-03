@@ -125,5 +125,5 @@
     "anim_city_html": "outputs\\animations\\env02_anim_city_aod_progression.html",
     "cleaned_csv": "data\\env02_west_africa_cleaned.csv"
   },
-  "execution_time_ms": 1221.96
+  "execution_time_ms": 1280.97
 }
